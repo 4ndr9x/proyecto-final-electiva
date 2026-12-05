@@ -1,0 +1,54 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: alertas-http
+    folder: Observabilidad
+    interval: 10s
+    rules:
+      - uid: alerta-http-5xx
+        title: Errores HTTP 5xx detectados
+        condition: C
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: Se detectaron respuestas HTTP 5xx en los últimos 2 minutos
+          description: La aplicación registró al menos una respuesta HTTP >= 500 en los últimos 2 minutos. Revisa los logs en Grafana y el estado de MongoDB.
+        labels:
+          severity: critical
+          equipo: operaciones
+        data:
+          - refId: A
+            queryType: instant
+            relativeTimeRange:
+              from: 120
+              to: 0
+            datasourceUid: loki
+            model:
+              expr: 'sum(count_over_time({service=~"app|demo-error"} | json | __error__="" | estado >= 500 [2m]))'
+              queryType: instant
+              refId: A
+          - refId: C
+            relativeTimeRange:
+              from: 120
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              refId: C
+              conditions:
+                - evaluator:
+                    params:
+                      - 0
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
