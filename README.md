@@ -15,11 +15,20 @@ Aplicación web mínima (lista de tareas) con todo lo necesario para practicar u
 - **Git** y **Node.js 20+**. Opcional para probar el contenedor en tu PC: **Docker Desktop**.
 
 ## Ejecutar en tu computadora
+Inicia el servicio local de MongoDB en el puerto 27017. Copia `.env.example` a
+`.env` (`cp .env.example .env` en Bash o `Copy-Item .env.example .env` en PowerShell).
+Configura `MONGODB_URI` con la dirección de MongoDB. `MONGODB_DB` y `PORT`
+son opcionales y sus valores predeterminados son `tareas_devops` y `3000`.
+Git ignora `.env`.
+
 ```bash
 npm ci            # instala las versiones del package-lock.json
-npm test          # pruebas + cobertura
+npm test          # pruebas en memoria + cobertura, sin MongoDB
 npm start         # http://localhost:3000
 ```
+Express comienza a escuchar cuando MongoDB está conectado y la colección
+`tareas` está lista. Las tareas se conservan al reiniciar Express.
+
 Endpoints: `GET /health`, `GET /metrics`, `GET/POST /api/tareas`, `PATCH /api/tareas/:id`.
 
 Con Docker:
@@ -49,7 +58,7 @@ docker run -p 3000:3000 tareas-devops
 - Completar este README con la explicación de cada etapa del pipeline.
 
 ## Proyecto Final — cómo extenderla
-- Persistencia con **SQLite** (o MongoDB) en lugar del arreglo en memoria.
+- El Bloque 1 incorpora persistencia con **MongoDB** en el arranque normal.
 - Publicar la imagen en **GitHub Container Registry** (`ghcr.io`) desde el pipeline.
 - Análisis estático real (ESLint) y umbral de cobertura mínima.
 - Monitoreo: usar `/metrics` y los logs JSON; definir al menos una **alerta** (ej. errores > 0).
