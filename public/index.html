@@ -1,41 +1,42 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tareas DevOps — ITLA</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; }
-    h1 { color: #1f3b63; } li.hecha { text-decoration: line-through; color: #777; }
-    form { display: flex; gap: 8px; } input { flex: 1; padding: 8px; } button { padding: 8px 14px; }
-  </style>
+  <title>Mis tareas · Tareas DevOps</title>
+  <link rel="stylesheet" href="./tareas.css">
+  <script src="./tareas.js" defer></script>
 </head>
 <body>
-  <h1>Lista de tareas</h1>
-  <p id="aviso">Versión estática (GitHub Pages). Ejecuta <code>npm start</code> para usar la API.</p>
-  <form id="f"><input id="t" placeholder="Nueva tarea" required><button>Agregar</button></form>
-  <ul id="l"></ul>
-  <script>
-    const l = document.getElementById('l');
-    async function cargar() {
-      try {
-        const r = await fetch('/api/tareas'); if (!r.ok) throw 0;
-        document.getElementById('aviso').hidden = true;
-        l.innerHTML = '';
-        (await r.json()).forEach(t => {
-          const li = document.createElement('li'); li.textContent = t.titulo;
-          if (t.completada) li.className = 'hecha';
-          li.onclick = async () => { await fetch('/api/tareas/' + t.id, { method: 'PATCH' }); cargar(); };
-          l.appendChild(li);
-        });
-      } catch (e) { /* sin API: modo estático */ }
-    }
-    document.getElementById('f').onsubmit = async e => {
-      e.preventDefault();
-      await fetch('/api/tareas', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ titulo: document.getElementById('t').value }) });
-      document.getElementById('t').value = ''; cargar();
-    };
-    cargar();
-  </script>
+  <header class="cabecera">
+    <div class="contenedor marca">Tareas DevOps</div>
+  </header>
+
+  <main class="contenedor">
+    <h1 id="titulo-panel">Mis tareas</h1>
+    <section class="panel" aria-labelledby="titulo-panel">
+      <form id="formulario">
+        <label class="solo-lectores" for="titulo">Nueva tarea</label>
+        <input id="titulo" name="titulo" type="text" placeholder="Nueva tarea" required>
+        <button id="agregar" class="primario" type="submit" disabled>Agregar</button>
+      </form>
+
+      <div id="filtros" class="filtros" role="group" aria-label="Filtrar tareas">
+        <button type="button" data-filtro="todas" aria-pressed="true">Todas</button>
+        <button type="button" data-filtro="pendientes" aria-pressed="false">Pendientes</button>
+        <button type="button" data-filtro="completadas" aria-pressed="false">Completadas</button>
+      </div>
+      <div id="aviso" class="aviso" hidden>
+        <p id="error" role="alert"></p>
+        <button id="reintentar" type="button">Reintentar</button>
+      </div>
+      <p id="estado" class="estado" role="status">Cargando tareas…</p>
+      <ul id="lista" class="lista" aria-label="Lista de tareas"></ul>
+      <div id="pie-lista" class="pie-lista" hidden>
+        <p id="avance" class="avance" role="status"></p>
+        <button id="eliminar-todas" class="eliminar" type="button" disabled>Eliminar todas</button>
+      </div>
+    </section>
+  </main>
 </body>
 </html>

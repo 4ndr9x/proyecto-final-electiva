@@ -29,6 +29,13 @@ async function createMongoTareasRepository() {
       ).lean();
       return tarea ? tareaPublica(tarea) : null;
     },
+    async eliminar(id) {
+      const { deletedCount } = await Tarea.deleteOne({ id });
+      return deletedCount === 1;
+    },
+    async eliminarTodas() {
+      await Tarea.deleteMany({});
+    },
     async contar() {
       return Tarea.countDocuments();
     }

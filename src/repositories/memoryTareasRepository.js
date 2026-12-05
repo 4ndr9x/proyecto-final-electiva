@@ -18,6 +18,12 @@ function createMemoryTareasRepository() {
       tareas.set(id, actualizada);
       return actualizada;
     },
+    async eliminar(id) {
+      return tareas.delete(id);
+    },
+    async eliminarTodas() {
+      tareas.clear();
+    },
     async contar() {
       return tareas.size;
     }
