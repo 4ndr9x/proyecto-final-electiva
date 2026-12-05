@@ -1,0 +1,242 @@
+{
+  "uid": "observabilidad-app-demo",
+  "title": "Observabilidad - App Tareas DevOps",
+  "tags": ["devops", "loki", "observabilidad"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "service",
+        "label": "Servicio",
+        "type": "query",
+        "datasource": {
+          "type": "loki",
+          "uid": "loki"
+        },
+        "query": {
+          "label": "service",
+          "refId": "LokiVariableQueryEditor-VariableQuery",
+          "stream": "",
+          "type": 1
+        },
+        "refresh": 2,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".+",
+        "current": {
+          "selected": true,
+          "text": ["All"],
+          "value": ["$__all"]
+        }
+      },
+      {
+        "name": "ruta",
+        "label": "Ruta",
+        "type": "custom",
+        "query": "/health,/metrics,/api/tareas,/",
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "selected": true,
+          "text": ["All"],
+          "value": ["$__all"]
+        },
+        "options": [
+          { "selected": true, "text": "All", "value": "$__all" },
+          { "selected": false, "text": "/health", "value": "/health" },
+          { "selected": false, "text": "/metrics", "value": "/metrics" },
+          { "selected": false, "text": "/api/tareas", "value": "/api/tareas" },
+          { "selected": false, "text": "/", "value": "/" }
+        ]
+      },
+      {
+        "name": "estado",
+        "label": "Código HTTP",
+        "type": "custom",
+        "query": "200,201,400,404,500,503,5..",
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "selected": true,
+          "text": ["All"],
+          "value": ["$__all"]
+        },
+        "options": [
+          { "selected": true, "text": "All", "value": "$__all" },
+          { "selected": false, "text": "200", "value": "200" },
+          { "selected": false, "text": "201", "value": "201" },
+          { "selected": false, "text": "400", "value": "400" },
+          { "selected": false, "text": "404", "value": "404" },
+          { "selected": false, "text": "500", "value": "500" },
+          { "selected": false, "text": "503", "value": "503" },
+          { "selected": false, "text": "5..", "value": "5.." }
+        ]
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Errores HTTP 5xx (últimos 2m)",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": { "h": 6, "w": 6, "x": 0, "y": 0 },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "0",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 1 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(count_over_time({service=~\"$service\"} | json | __error__=\"\" | ruta=~\"$ruta\" | estado=~\"$estado\" | estado >= 500 [2m]))",
+          "queryType": "instant"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Volumen de solicitudes por código HTTP",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": { "h": 6, "w": 18, "x": 6, "y": 0 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 70,
+            "stacking": { "mode": "normal" }
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (estado) (count_over_time({service=~\"$service\"} | json | __error__=\"\" | ruta=~\"$ruta\" | estado=~\"$estado\" [$__interval]))",
+          "legendFormat": "HTTP {{estado}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Respuestas HTTP 5xx por servicio y ruta",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 6 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": { "mode": "fixed", "fixedColor": "red" },
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (service, ruta, estado) (count_over_time({service=~\"$service\"} | json | __error__=\"\" | ruta=~\"$ruta\" | estado=~\"$estado\" | estado >= 500 [$__interval]))",
+          "legendFormat": "{{service}} {{ruta}} ({{estado}})"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Latencia observada (promedio y p95)",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 6 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 15,
+            "lineWidth": 2
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "avg(avg_over_time({service=~\"$service\"} | json | __error__=\"\" | ruta=~\"$ruta\" | estado=~\"$estado\" | unwrap ms [$__interval]))",
+          "legendFormat": "Promedio (ms)"
+        },
+        {
+          "refId": "B",
+          "expr": "max(quantile_over_time(0.95, {service=~\"$service\"} | json | __error__=\"\" | ruta=~\"$ruta\" | estado=~\"$estado\" | unwrap ms [$__interval]))",
+          "legendFormat": "p95 (ms)"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "logs",
+      "title": "Logs centralizados (JSON)",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 13 },
+      "options": {
+        "showTime": true,
+        "showLabels": true,
+        "showCommonLabels": false,
+        "wrapLogMessage": true,
+        "prettifyLogMessage": true,
+        "enableLogDetails": true,
+        "dedupStrategy": "none",
+        "sortOrder": "Descending"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{service=~\"$service\"} | json | __error__=\"\" | ruta=~\"$ruta\" | estado=~\"$estado\""
+        }
+      ]
+    }
+  ]
+}
