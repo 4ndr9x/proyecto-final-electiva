@@ -1,0 +1,55 @@
+services:
+  app:
+    image: ${APP_IMAGE:-tareas-devops:local}
+
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    ports:
+      - "${PORT:-3000}:3000"
+
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017}
+      MONGODB_DB: ${MONGODB_DB:-tareas_devops}
+
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+    restart: unless-stopped
+
+    networks:
+      - devops-network
+
+  mongo:
+    image: mongo:8.0.12
+
+    volumes:
+      - mongo-data:/data/db
+
+    healthcheck:
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - "db.adminCommand('ping').ok"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+    restart: unless-stopped
+
+    networks:
+      - devops-network
+
+volumes:
+  mongo-data:
+
+networks:
+  devops-network:
+    driver: bridge

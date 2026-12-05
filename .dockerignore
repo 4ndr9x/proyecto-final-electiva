@@ -1,3 +1,13 @@
 node_modules
 coverage
 .git
+.github
+.gitignore
+.env
+.env.*
+*.log
+tests
+docs
+scripts
+README.md
+compose*.yml
