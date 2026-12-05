@@ -1,3 +1,6 @@
-node_modules
+node_modules/
+coverage/
 .env
-user-secrets.env
+.env.*
+!.env.example
+*.log
