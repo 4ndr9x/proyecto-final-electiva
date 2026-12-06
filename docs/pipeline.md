@@ -47,7 +47,7 @@ GitHub Actions realiza las siguientes validaciones:
 - Instalación reproducible mediante npm ci.
 - Análisis estático mediante npm run lint.
 - Pruebas automatizadas mediante npm test.
-- Pruebas de integración cuando estén disponibles.
+- Pruebas de integración obligatorias contra el servicio MongoDB de CI.
 - Construcción de la imagen Docker.
 - Validación de Docker Compose.
 - Comprobación de endpoints HTTP.
@@ -55,8 +55,8 @@ GitHub Actions realiza las siguientes validaciones:
 
 Una validación fallida impide publicar nuevas imágenes.
 
-Las pruebas de integración deberán ser obligatorias
-cuando se complete el bloque 2.
+El workflow ejecuta las pruebas de integración en una base de pruebas
+exclusiva por ejecución y elimina esa base al terminar.
 
 ## Publicación en GHCR
 
@@ -178,11 +178,6 @@ y los registros JSON en stdout.
 
 ## Dependencia del bloque 2
 
-El pipeline se encuentra preparado para ejecutar pruebas
-de integración con MongoDB.
-
-Actualmente, el comando npm run test:integration está
-pendiente de incorporación por parte del bloque 2.
-
-Una vez integrado, su ejecución deberá ser obligatoria
-para permitir la publicación de imágenes en GHCR.
+`npm test` ejecuta las pruebas ordinarias con cobertura. El workflow
+ejecuta luego `npm run test:integration` con MongoDB real. Si falta el
+comando o alguna prueba falla, la validación impide publicar en GHCR.

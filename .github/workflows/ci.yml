@@ -53,12 +53,7 @@ jobs:
         run: npm test
 
       - name: Pruebas de integracion
-        run: |
-          if node -e "process.exit(require('./package.json').scripts['test:integration'] ? 0 : 1)"; then
-            npm run test:integration
-          else
-            echo "::warning::Pruebas de integracion pendientes del bloque 2"
-          fi
+        run: npm run test:integration
 
       - name: Construir imagen Docker
         run: docker build -t tareas-devops:${{ github.sha }} .
