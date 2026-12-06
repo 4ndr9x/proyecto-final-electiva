@@ -176,3 +176,13 @@ un archivo Compose adicional.
 La aplicación conserva los endpoints /health y /metrics
 y los registros JSON en stdout.
 
+## Dependencia del bloque 2
+
+El pipeline se encuentra preparado para ejecutar pruebas
+de integración con MongoDB.
+
+Actualmente, el comando npm run test:integration está
+pendiente de incorporación por parte del bloque 2.
+
+Una vez integrado, su ejecución deberá ser obligatoria
+para permitir la publicación de imágenes en GHCR.
