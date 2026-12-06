@@ -1,65 +1,130 @@
-# Plantilla DevOps — Electiva 1 (ITLA 2026-C-3)
+# Tareas DevOps
 
-Aplicación web mínima (lista de tareas) con todo lo necesario para practicar un pipeline **CI/CD** sin cuentas pagas ni Azure:
+Proyecto final de Electiva 1 del Instituto Tecnológico de Las Américas (ITLA). La aplicación permite crear, filtrar, completar, reabrir y eliminar tareas desde el navegador. Express sirve la interfaz y la API, y Mongoose guarda las tareas en MongoDB. GitHub Actions valida el código, construye la imagen Docker y publica las versiones aprobadas en GitHub Container Registry (GHCR).
 
-| Pieza | Archivo | Para qué sirve |
+## Preparación en Windows
+
+Necesitas Git y, para el arranque directo, Node.js 20 y MongoDB local. Para ejecutar la aplicación en contenedores, usa Docker Desktop con Docker Compose. Ejecuta los bloques en PowerShell desde la carpeta que contiene `package.json` y `compose.yml`.
+
+### 1. Instalar las dependencias
+
+Si ya tienes el repositorio abierto, ejecuta únicamente `npm ci`. Para comenzar desde una carpeta nueva:
+
+```powershell
+git clone https://github.com/4ndr9x/proyecto-final-electiva.git
+Set-Location .\proyecto-final-electiva
+npm ci
+```
+
+### 2. Configurar MongoDB
+
+Con MongoDB local iniciado en el puerto `27017`, configura las variables en la misma terminal donde vas a ejecutar la aplicación.
+
+```powershell
+if (-not (Test-Path .env)) {
+    Copy-Item .env.example .env
+}
+
+$env:MONGODB_URI = "mongodb://127.0.0.1:27017"
+$env:MONGODB_DB = "tareas_devops"
+$env:PORT = "3000"
+npm start
+```
+
+Express abre el puerto después de conectarse a MongoDB e inicializar la colección de tareas. Abre [http://localhost:3000](http://localhost:3000). Los valores establecidos en PowerShell se aplican a esa terminal. El archivo `.env` está excluido de Git.
+
+## Ejecutar con Docker Compose
+
+Detén cualquier ejecución local de Express que esté usando el puerto `3000`. Con Docker Desktop iniciado, ejecuta:
+
+```powershell
+if (-not (Test-Path .env)) {
+    Copy-Item .env.example .env
+}
+
+$env:MONGODB_URI = "mongodb://mongo:27017"
+$env:APP_IMAGE = "tareas-devops:local"
+docker compose up -d --build --wait
+docker compose ps
+```
+
+| Servicio | Función | Acceso |
 |---|---|---|
-| App Node.js/Express | `src/app.js`, `src/server.js` | API de tareas + `/health` y `/metrics` |
-| Frontend estático | `public/index.html` | Se publica en GitHub Pages |
-| Pruebas automatizadas | `tests/app.test.js` | Jest + Supertest con cobertura |
-| Contenedor | `Dockerfile` | Imagen de producción con *healthcheck* |
-| Pipeline | `.github/workflows/ci.yml` | Lint → pruebas → build Docker → deploy a Pages |
+| `app` | Interfaz estática y API Express | [http://localhost:3000](http://localhost:3000) |
+| `mongo` | MongoDB 8.0.12 | `mongo:27017` dentro de la red de Compose |
 
-## Requisitos (gratis)
-- Cuenta de **GitHub** (usa un repositorio **público**: GitHub Actions es gratuito).
-- **Git** y **Node.js 20+**. Opcional para probar el contenedor en tu PC: **Docker Desktop**.
+Compose espera a que MongoDB responda al *healthcheck* antes de iniciar Express. La base se guarda en el volumen `mongo-data`. Usa `docker compose down` para detener la demo y conservar los datos.
 
-## Ejecutar en tu computadora
-Inicia el servicio local de MongoDB en el puerto 27017. Copia `.env.example` a
-`.env` (`cp .env.example .env` en Bash o `Copy-Item .env.example .env` en PowerShell).
-Configura `MONGODB_URI` con la dirección de MongoDB. `MONGODB_DB` y `PORT`
-son opcionales y sus valores predeterminados son `tareas_devops` y `3000`.
-Git ignora `.env`.
+### Ejecutar la imagen aprobada
 
-```bash
-npm ci            # instala las versiones del package-lock.json
-npm test          # pruebas en memoria + cobertura, sin MongoDB
-npm start         # http://localhost:3000
-```
-Express comienza a escuchar cuando MongoDB está conectado y la colección
-`tareas` está lista. Las tareas se conservan al reiniciar Express.
+Para usar la imagen publicada por el pipeline con los mismos servicios y el mismo volumen:
 
-Endpoints: `GET /health`, `GET /metrics`, `GET/POST /api/tareas`, `PATCH /api/tareas/:id`.
-
-Con Docker:
-```bash
-docker build -t tareas-devops .
-docker run -p 3000:3000 tareas-devops
+```powershell
+$env:MONGODB_URI = "mongodb://mongo:27017"
+$env:APP_IMAGE = "ghcr.io/4ndr9x/proyecto-final-electiva:approved"
+docker compose pull app
+docker compose up -d --no-build --wait
 ```
 
-## Subirlo a GitHub y activar el pipeline
-1. Crea un repositorio **público** vacío en GitHub (sin README).
-2. En la carpeta de la plantilla:
-   ```bash
-   git init
-   git add .
-   git commit -m "Plantilla inicial"
-   git branch -M main
-   git remote add origin https://github.com/TU_USUARIO/TU_REPO.git
-   git push -u origin main
-   ```
-3. En GitHub: **Settings → Pages → Source: GitHub Actions**.
-4. Abre la pestaña **Actions**: verás el workflow *CI/CD* ejecutándose. Cuando termine, la URL de tu página aparece en el job *Despliegue a GitHub Pages*.
+Si GHCR solicita autenticación, inicia sesión con una cuenta que tenga acceso al paquete antes de descargar la imagen.
 
-## Práctica 3 — qué debes agregar
-- Al menos **2 pruebas nuevas** (por ejemplo: borrar tareas, validar títulos largos).
-- Una funcionalidad nueva pequeña con su prueba (ej. `DELETE /api/tareas/:id`).
-- Provocar a propósito una prueba fallida, mostrar que el pipeline se pone en **rojo**, corregirla y mostrarlo en **verde**.
-- Completar este README con la explicación de cada etapa del pipeline.
+## Endpoints de la aplicación
 
-## Proyecto Final — cómo extenderla
-- El Bloque 1 incorpora persistencia con **MongoDB** en el arranque normal.
-- Publicar la imagen en **GitHub Container Registry** (`ghcr.io`) desde el pipeline.
-- Análisis estático real (ESLint) y umbral de cobertura mínima.
-- Monitoreo: usar `/metrics` y los logs JSON; definir al menos una **alerta** (ej. errores > 0).
-- Documentar: guía de instalación, manual de operaciones y lecciones aprendidas.
+| Método y ruta | Resultado |
+|---|---|
+| `GET /` | Interfaz de tareas. |
+| `GET /api/tareas` | Lista de tareas. |
+| `POST /api/tareas` | Crea una tarea a partir de `{ "titulo": "Preparar demo" }`. |
+| `PATCH /api/tareas/:id` | Alterna el estado de una tarea. |
+| `DELETE /api/tareas/:id` | Elimina una tarea. |
+| `DELETE /api/tareas` | Elimina todas las tareas de la base configurada. |
+| `GET /health` | Devuelve `{ "estado": "ok" }` cuando Express está operativo. |
+| `GET /metrics` | Devuelve solicitudes, errores, total de tareas y tiempo de actividad. |
+
+Cada tarea se representa con `id`, `titulo` y `completada`. Para verificar la persistencia durante la demo, crea una tarea, márcala como completada, reinicia Express o el servicio `app` y recarga la página. La tarea debe seguir completada.
+
+## Pipeline de CI/CD
+
+| Etapa | Cuándo se ejecuta | Qué comprueba o entrega |
+|---|---|---|
+| Validación | PR y push a `main` | Instala dependencias, ejecuta lint y pruebas, construye la imagen, valida Compose y comprueba `/`, `/health` y `/api/tareas` con la aplicación en contenedores. |
+| Publicación | Push a `main` después de validar | Publica la imagen en GHCR con el SHA del commit y registra su digest. |
+| Promoción | Después de publicar | Actualiza la etiqueta `approved` si el commit aún corresponde al último de `main`. |
+| GitHub Pages | Push a `main` con `ENABLE_PAGES=true` | Publica el contenido estático de `public/`. La API y MongoDB se ejecutan mediante Docker Compose o en el entorno local. |
+
+El workflow se encuentra en `.github/workflows/ci.yml`. La [ejecución del merge del bloque de Docker y CI/CD](https://github.com/4ndr9x/proyecto-final-electiva/actions/runs/47581271922) muestra la validación, la publicación y la promoción completadas.
+
+## Salud, métricas y logs
+
+Con la aplicación en ejecución, consulta los endpoints desde PowerShell:
+
+```powershell
+Invoke-RestMethod http://localhost:3000/health
+Invoke-RestMethod http://localhost:3000/metrics
+docker compose logs --tail 30 app
+```
+
+El último comando aplica al arranque con Docker. Usa `/health` para comprobar Express y `/api/tareas` para verificar también la lectura de MongoDB. La aplicación registra método, ruta, estado HTTP y tiempo de respuesta. En una terminal interactiva, los logs se muestran en formato legible. En contenedores, se emiten como JSON.
+
+## Pruebas automatizadas
+
+Desde la raíz, con las dependencias instaladas:
+
+```powershell
+npm run lint
+npm test
+```
+
+| Comando | Alcance |
+|---|---|
+| `npm run lint` | Comprueba la sintaxis de `src/app.js` y `src/server.js`. |
+| `npm test` | Ejecuta seis pruebas con Jest y Supertest, con reporte de cobertura. Usa un repositorio en memoria. |
+
+Las pruebas base cubren salud, creación de tareas, rechazo de títulos inválidos, cambio de estado, respuesta para un ID inexistente y métricas. El workflow prepara MongoDB y ejecuta `npm run test:integration` cuando el script está disponible. En el `main` revisado, esa suite sigue pendiente de integración.
+
+## Integrantes del proyecto
+
+- Andres Perez | Matrícula: `2025-2077` - Sección: 7 (SDE-7-V)
+- Jhan Bautista | Matrícula: `2025-2084` - Sección: 7 (SDE-7-V)
+- Racherd Matos | Matrícula: `2025-2013` - Sección: 7 (SDE-7-V)
+- Asael Abreu | Matrícula: `2025-1982` - Sección: 6 (SDE-6-V)
