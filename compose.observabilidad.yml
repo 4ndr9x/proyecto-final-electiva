@@ -9,7 +9,7 @@ services:
     restart: unless-stopped
 
   loki:
-    image: grafana/loki:3.1.1
+    image: grafana/loki:3.7.11
     command: -config.file=/etc/loki/loki-config.yml
     volumes:
       - ./observabilidad/loki/loki-config.yml:/etc/loki/loki-config.yml:ro
@@ -17,7 +17,7 @@ services:
     restart: unless-stopped
 
   alloy:
-    image: grafana/alloy:v1.4.2
+    image: grafana/alloy:v1.22.0
     command:
       - run
       - --server.http.listen-addr=0.0.0.0:12345
@@ -31,7 +31,7 @@ services:
     restart: unless-stopped
 
   grafana:
-    image: grafana/grafana:11.3.0
+    image: grafana/grafana:13.3.2
     ports:
       - "3001:3000"
     environment:
@@ -50,7 +50,7 @@ services:
   # Servicio auxiliar para simular un error HTTP 503 antes de integrar MongoDB.
   # Espera 5s para que Alloy descubra el contenedor, emite el log JSON y espera 10s antes de salir.
   demo-error:
-    image: alpine:3.20
+    image: alpine:3.25.0
     profiles:
       - demo-error
     command:

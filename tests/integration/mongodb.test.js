@@ -1,4 +1,5 @@
 ﻿const { randomUUID } = require('node:crypto');
+const os = require('node:os');
 const mongoose = require('mongoose');
 const request = require('supertest');
 const { createApp } = require('../../src/app');
@@ -12,11 +13,13 @@ if (!/^tareas_test_[a-zA-Z0-9_]{1,30}$/.test(prefijo)) {
 }
 
 const dbName = prefijo + '_' + randomUUID().replaceAll('-', '').slice(0, 16);
+// Jest no proporciona la importación dinámica que usa el driver (NODE-7832).
+const opcionesMongo = { dbName, serverSelectionTimeoutMS: 5000, runtimeAdapters: { os } };
 let app;
 let baseAbierta = false;
 
 async function conectar() {
-  await mongoose.connect(uri, { dbName, serverSelectionTimeoutMS: 5000 });
+  await mongoose.connect(uri, opcionesMongo);
   baseAbierta = true;
   app = createApp({ tareasRepository: await createMongoTareasRepository() });
 }
@@ -27,7 +30,7 @@ afterAll(async () => {
   try {
     if (baseAbierta) {
       if (mongoose.connection.readyState !== 1) {
-        await mongoose.connect(uri, { dbName, serverSelectionTimeoutMS: 5000 });
+        await mongoose.connect(uri, opcionesMongo);
       }
       await mongoose.connection.dropDatabase();
     }
