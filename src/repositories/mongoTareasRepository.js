@@ -25,7 +25,8 @@ async function createMongoTareasRepository() {
     },
     async alternar(id) {
       const tarea = await Tarea.findOneAndUpdate(
-        { id }, [{ $set: { completada: { $not: ['$completada'] } } }], { returnDocument: 'after' }
+        { id }, [{ $set: { completada: { $not: ['$completada'] } } }],
+        { returnDocument: 'after', updatePipeline: true }
       ).lean();
       return tarea ? tareaPublica(tarea) : null;
     },

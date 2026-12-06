@@ -4,7 +4,7 @@ Proyecto final de Electiva 1 del Instituto Tecnológico de Las Américas (ITLA).
 
 ## Preparación en Windows
 
-Necesitas Git y, para el arranque directo, Node.js 20 y MongoDB local. Para ejecutar la aplicación en contenedores, usa Docker Desktop con Docker Compose. Ejecuta los bloques en PowerShell desde la carpeta que contiene `package.json` y `compose.yml`.
+Necesitas Git y, para el arranque directo, Node.js 26.14.0 y MongoDB local. La versión de Node.js del proyecto está en `.node-version`. Para ejecutar la aplicación en contenedores, usa Docker Desktop con Docker Compose. Ejecuta los bloques en PowerShell desde la carpeta que contiene `package.json` y `compose.yml`.
 
 ### 1. Instalar las dependencias
 
@@ -51,7 +51,7 @@ docker compose ps
 | Servicio | Función | Acceso |
 |---|---|---|
 | `app` | Interfaz estática y API Express | [http://localhost:3000](http://localhost:3000) |
-| `mongo` | MongoDB 8.0.12 | `mongo:27017` dentro de la red de Compose |
+| `mongo` | MongoDB 8.0.38 | `mongo:27017` dentro de la red de Compose |
 
 Compose espera a que MongoDB responda al *healthcheck* antes de iniciar Express. La base se guarda en el volumen `mongo-data`. Usa `docker compose down` para detener la demo y conservar los datos.
 

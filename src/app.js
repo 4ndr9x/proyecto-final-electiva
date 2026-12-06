@@ -16,7 +16,7 @@ function registrarSolicitud({ nivel, metodo, ruta, estado, ms }) {
   console.log(`${hora}  ${metodo.padEnd(7)} ${codigo}  ${String(ms).padStart(4)} ms  ${JSON.stringify(ruta)}`);
 }
 
-// Express 4 requiere manejar explícitamente los rechazos de rutas asíncronas.
+// Conserva la respuesta JSON de la API cuando una operación falla.
 const asyncRoute = handler => (req, res) => handler(req, res).catch(() => {
   res.status(500).json({ error: 'Error interno del servidor' });
 });

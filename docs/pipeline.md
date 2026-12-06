@@ -30,7 +30,7 @@ flowchart TD
 Docker Compose administra dos servicios:
 
 - app: aplicación Node.js y Express.
-- mongo: servidor MongoDB 8.0.12.
+- mongo: servidor MongoDB 8.0.38.
 
 Los servicios se comunican mediante una red privada.
 

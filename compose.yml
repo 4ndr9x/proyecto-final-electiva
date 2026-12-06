@@ -25,7 +25,7 @@ services:
       - devops-network
 
   mongo:
-    image: mongo:8.0.12
+    image: mongo:8.0.38
 
     volumes:
       - mongo-data:/data/db
