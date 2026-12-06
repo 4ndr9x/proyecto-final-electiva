@@ -117,10 +117,19 @@ npm test
 
 | Comando | Alcance |
 |---|---|
-| `npm run lint` | Comprueba la sintaxis de `src/app.js` y `src/server.js`. |
-| `npm test` | Ejecuta seis pruebas con Jest y Supertest, con reporte de cobertura. Usa un repositorio en memoria. |
+| `npm run lint` | Ejecuta ESLint sobre la aplicación, el JavaScript del frontend, las pruebas y las configuraciones. |
+| `npm test` | Ejecuta las pruebas HTTP y unitarias con un repositorio en memoria. Exige 85 % de cobertura de líneas y 75 % de ramas en la capa HTTP y el repositorio en memoria. |
+| `npm run test:integration` | Ejecuta únicamente las pruebas HTTP con el adaptador MongoDB real. |
 
-Las pruebas base cubren salud, creación de tareas, rechazo de títulos inválidos, cambio de estado, respuesta para un ID inexistente y métricas. El workflow prepara MongoDB y ejecuta `npm run test:integration` cuando el script está disponible. En el `main` revisado, esa suite sigue pendiente de integración.
+Para ejecutar la integración, inicia una instancia de MongoDB exclusiva para pruebas. Ajusta el puerto a esa instancia. El workflow habilita su propio MongoDB y exige que la suite pase antes de publicar.
+
+```powershell
+$env:MONGODB_TEST_URI = "mongodb://127.0.0.1:37027"
+$env:MONGODB_TEST_DB = "tareas_test_local"
+npm run test:integration
+```
+
+`MONGODB_TEST_DB` es un prefijo opcional. Debe comenzar por `tareas_test_` y tener de 1 a 30 caracteres adicionales (letras, números o guiones bajos). La suite añade un sufijo único, comprueba la persistencia al reconectar y elimina únicamente su base al terminar. La cobertura de `npm test` mide Express y el repositorio en memoria. La integración comprueba el adaptador MongoDB por separado.
 
 ## Integrantes del proyecto
 

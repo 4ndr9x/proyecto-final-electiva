@@ -1,8 +1,8 @@
-const { createInMemoryTareasRepository } = require('../../src/repositories/in-memory-tareas-repository');
+const { createMemoryTareasRepository } = require('../../src/repositories/memoryTareasRepository');
 
 describe('Repositorio en memoria', () => {
   let repository;
-  beforeEach(() => { repository = createInMemoryTareasRepository(); });
+  beforeEach(() => { repository = createMemoryTareasRepository(); });
 
   test('lista sin tareas al iniciar', async () => {
     await expect(repository.listar()).resolves.toEqual([]);
@@ -20,5 +20,16 @@ describe('Repositorio en memoria', () => {
     await expect(repository.alternar(1)).resolves.toMatchObject({ completada: true });
     await expect(repository.alternar(1)).resolves.toMatchObject({ completada: false });
     await expect(repository.alternar(100)).resolves.toBeNull();
+  });
+
+  test('elimina por ID y conserva la secuencia al vaciar el repositorio', async () => {
+    await repository.crear('Primera');
+    await repository.crear('Segunda');
+    await expect(repository.eliminar(1)).resolves.toBe(true);
+    await expect(repository.eliminar(1)).resolves.toBe(false);
+    await expect(repository.contar()).resolves.toBe(1);
+    await repository.eliminarTodas();
+    await expect(repository.listar()).resolves.toEqual([]);
+    await expect(repository.crear('Tercera')).resolves.toMatchObject({ id: 3 });
   });
 });
